@@ -405,8 +405,8 @@ footer{padding-block:36px 44px;color:var(--ink-2);font-size:14.5px}
         <h1>Habits stick when <em>friends</em> are watching.</h1>
         <p class="lede">Dayra is the habit tracker you share with your friends and family. Start a group, do the same habits, see who showed up today, and cheer each other on.</p>
         <div class="stores">
-          <a class="store" href="https://apps.apple.com/app/id6762081898"><svg aria-hidden="true"><use href="#i-apple"/></svg><span><small>Download on the</small><b>App Store</b></span></a>
-          <a class="store" href="https://play.google.com/store/apps/details?id=com.dayra.habits"><svg aria-hidden="true"><use href="#i-play"/></svg><span><small>Get it on</small><b>Google Play</b></span></a>
+          <a class="store" data-store="ios" data-source="hero" href="https://apps.apple.com/app/id6762081898"><svg aria-hidden="true"><use href="#i-apple"/></svg><span><small>Download on the</small><b>App Store</b></span></a>
+          <a class="store" data-store="android" data-source="hero" href="https://play.google.com/store/apps/details?id=com.dayra.habits"><svg aria-hidden="true"><use href="#i-play"/></svg><span><small>Get it on</small><b>Google Play</b></span></a>
         </div>
         <ul class="facts">
           <li><svg aria-hidden="true"><use href="#i-check"/></svg>Free to start</li>
@@ -623,8 +623,8 @@ footer{padding-block:36px 44px;color:var(--ink-2);font-size:14.5px}
       <h2>Dayra means circle. Start yours.</h2>
       <p>Free on iPhone and Android. Your first group takes about a minute.</p>
       <div class="stores">
-        <a class="store" href="https://apps.apple.com/app/id6762081898"><svg aria-hidden="true"><use href="#i-apple"/></svg><span><small>Download on the</small><b>App Store</b></span></a>
-        <a class="store" href="https://play.google.com/store/apps/details?id=com.dayra.habits"><svg aria-hidden="true"><use href="#i-play"/></svg><span><small>Get it on</small><b>Google Play</b></span></a>
+        <a class="store" data-store="ios" data-source="footer" href="https://apps.apple.com/app/id6762081898"><svg aria-hidden="true"><use href="#i-apple"/></svg><span><small>Download on the</small><b>App Store</b></span></a>
+        <a class="store" data-store="android" data-source="footer" href="https://play.google.com/store/apps/details?id=com.dayra.habits"><svg aria-hidden="true"><use href="#i-play"/></svg><span><small>Get it on</small><b>Google Play</b></span></a>
       </div>
     </div>
   </section>
@@ -755,5 +755,25 @@ footer{padding-block:36px 44px;color:var(--ink-2);font-size:14.5px}
 })();
 </script>
 
+<script>
+  // Counts taps on the store buttons for Dayra's own stats page. Cookie-free:
+  // it sends only which store, which button and the site that sent the visitor.
+  // The tap itself still goes straight to the store.
+  (function () {
+    var api = 'https://dayra-api-production.up.railway.app/v1/downloads/click';
+    var ref = document.referrer && document.referrer.indexOf(location.origin) !== 0 ? document.referrer : '';
+    document.querySelectorAll('a[data-store]').forEach(function (a) {
+      a.addEventListener('click', function () {
+        var url = api + '?store=' + a.dataset.store + '&source=' + a.dataset.source +
+          (ref ? '&ref=' + encodeURIComponent(ref) : '');
+        try {
+          if (!(navigator.sendBeacon && navigator.sendBeacon(url))) {
+            fetch(url, { method: 'POST', mode: 'no-cors', keepalive: true });
+          }
+        } catch (e) {}
+      });
+    });
+  })();
+</script>
 </body>
 </html>
